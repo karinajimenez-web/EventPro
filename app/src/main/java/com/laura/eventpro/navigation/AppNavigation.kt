@@ -28,6 +28,7 @@ object Routes {
     const val SERVICES = "services"
     const val RESERVATIONS = "reservations"
     const val STATS = "stats"
+    const val PROFILE = "profile"
     const val FORM = "form?id={id}"
     fun form(id: Long = -1L) = "form?id=$id"
 }
@@ -37,7 +38,8 @@ private val navItems = listOf(
     NavItem(Routes.HOME, "Inicio", "⌂"),
     NavItem(Routes.SERVICES, "Servicios", "◇"),
     NavItem(Routes.RESERVATIONS, "Reservas", "▣"),
-    NavItem(Routes.STATS, "Estadísticas", "▤")
+    NavItem(Routes.STATS, "Estadísticas", "▤"),
+    NavItem(Routes.PROFILE, "Perfil", "👤")
 )
 
 @Composable
@@ -59,6 +61,7 @@ fun EventProApp(vm: EventViewModel = viewModel()) {
                 ReservationFormScreen(vm, entry.arguments?.getLong("id") ?: -1L, onDone = { navController.popBackStack() })
             }
             composable(Routes.STATS) { StatsScreen(vm) }
+            composable(Routes.PROFILE) { ProfileScreen(vm) }
         }
     }
 }

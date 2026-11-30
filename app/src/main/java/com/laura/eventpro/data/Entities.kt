@@ -8,31 +8,44 @@ import androidx.room.Junction
 import androidx.room.PrimaryKey
 import androidx.room.Relation
 
-/** Entidad 1: catálogo de servicios del negocio. */
-@Entity(tableName = "services")
+@Entity(tableName = "users", indices = [Index(value = ["email"], unique = true)])
+data class UserEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val name: String,
+    val email: String,
+    val phone: String = "",
+    val photoPath: String = "",
+    val city: String = "Pereira",
+    val password: String = "1234"
+)
+
+@Entity(tableName = "services", indices = [Index("userId")])
 data class ServiceEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val userId: Long, // Usuario al que pertenece el servicio
     val name: String,
     val description: String,
     val price: Int,
     val category: String,
-    val perGuest: Boolean = false // true = el precio se multiplica por invitado (ej. Catering)
+    val perGuest: Boolean = false
 )
 
-/** Entidad 2: reservas de eventos. */
-@Entity(tableName = "reservations")
+@Entity(tableName = "reservations", indices = [Index("userId")])
 data class ReservationEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val userId: Long, // Usuario al que pertenece la reserva
     val client: String,
+    val email: String = "",
     val eventType: String,
     val date: String,
     val guests: Int,
     val status: String = "Pendiente", // Pendiente | Confirmada | Cancelada
     val total: Int,
+    val photoPath: String = "",
+    val city: String = "Pereira",
     val createdAt: Long = System.currentTimeMillis()
 )
 
-/** Relación muchos-a-muchos: una reserva tiene varios servicios. */
 @Entity(
     tableName = "reservation_services",
     primaryKeys = ["reservationId", "serviceId"],
@@ -44,7 +57,6 @@ data class ReservationEntity(
 )
 data class ReservationServiceCrossRef(val reservationId: Long, val serviceId: Long)
 
-/** Reserva junto con sus servicios asociados. */
 data class ReservationWithServices(
     @Embedded val reservation: ReservationEntity,
     @Relation(
